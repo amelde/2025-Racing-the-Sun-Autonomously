@@ -88,10 +88,14 @@ void loop() {
   const unsigned long estopPulse = readRemoteEStopPulse();
   const int manualEStopPulse = hardwareManager.readManualEStopPin();
   if (estopPulse >= ESTOP_ACTIVE_US || manualEStopPulse >= MANUAL_ESTOP_ACTIVE_US) {
+    if (!activeHandler->isEmergencyStopped()) hardwareManager.startBrakeTimer(millis());
+    
     activateAllEStops();
   } else if (estopPulse < ESTOP_ACTIVE_US && manualEStopPulse == 0) {
+    hardwareManager.resetBrakeTimer();
     clearAllEStops();
   }
+  hardwareManager.updateBrakeTImer(millis());
 
   // handlers should control estop requests in their respective files
   const ControlMode requestedMode = readRequestedMode();

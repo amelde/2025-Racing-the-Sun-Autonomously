@@ -9,6 +9,7 @@ class HardwareManager {
 private:
     static constexpr uint8_t STEER_I2C_ADDR = 0x12;
     static constexpr uint8_t DISPLAY_I2C_ADDR = 0x28;
+    static constexpr unsigned long BRAKE_ON_SET_MS = 5000;
 
     static volatile uint8_t txSteerLow;
     static volatile uint8_t txSteerHigh;
@@ -21,6 +22,9 @@ private:
 
     unsigned long lastLCDUpdateMS = 0;
     unsigned long lastLightUpdateMS = 0;
+    unsigned long brakeTimerMS = 0;
+    bool brakeActive = false;
+    bool brakeQueued = false;
 
     static HardwareManager* instance;
     // RC "throttle" control value
@@ -99,6 +103,9 @@ public:
      * @see https://www.pololu.com/docs/0J38/3.b for input setup docs (requires setup and plugging into jrk controller)
      */ 
     void setBrakeActuatorTarget(unsigned long pwm);
+    void startBrakeTimer(unsigned long now);
+    void updateBrakeTImer(unsigned long now);
+    void resetBrakeTimer();
 
     /**
      * @brief Sets the color of the back-mounted 360 degree light attached to the RTSA2 vehicle.

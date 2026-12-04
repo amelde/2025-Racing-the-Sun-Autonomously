@@ -77,8 +77,29 @@ void HardwareManager::publishSteer(int microseconds) {
 }
 
 void HardwareManager::setBrakeActuatorTarget(unsigned long pwm) { 
-    if (!initialized) return;
+    if (!initialized || brakeActive) return;
     brakeOutServo.writeMicroseconds(pwm);
+}
+
+void HardwareManager::startBrakeTimer(unsigned long now) {
+    if (brakeActive) return;
+
+    brakeTimerMS = now;
+    setBrakeActuatorTarget(ENGAGE_BRAKE);
+    brakeActive = true;
+}
+
+void HardwareManager::updateBrakeTImer(unsigned long now) {
+    if (!brakeActive || brakeQueued) return;
+    if (now - brakeTimerMS < BRAKE_ON_SET_MS) return;
+
+    brakeOutServo.writeMicroseconds(DISENGAGE_BRAKE);
+    brakeQueued = true;
+}
+
+void HardwareManager::resetBrakeTimer() {
+    brakeActive = false;
+    brakeQueued = false;
 }
 
 void HardwareManager::setLightColor(LightColor color) {
